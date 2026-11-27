@@ -384,8 +384,8 @@ dependencies {
 
   implementation 'com.azure:azure-storage-blob:12.37.2'
   implementation 'org.apache.commons:commons-csv:1.14.1'
+  implementation 'org.apache.httpcomponents:httpclient:4.5.14'
 
-  implementation 'io.rest-assured:rest-assured:6.3.0'
   implementation 'org.flywaydb:flyway-core:13.13.0'
   runtimeOnly 'org.flywaydb:flyway-database-postgresql:13.13.0', {
     exclude group: 'org.flywaydb', module: 'flyway-core'
@@ -411,6 +411,7 @@ dependencies {
   testImplementation 'org.springframework.boot:spring-boot-testcontainers'
   testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
   testImplementation 'com.auth0:java-jwt:4.6.2'
+  testImplementation 'io.rest-assured:rest-assured:7.0.0'
   testImplementation 'org.testcontainers:junit-jupiter:1.21.4'
   testImplementation 'org.testcontainers:testcontainers-postgresql'
   testImplementation 'com.redis:testcontainers-redis'

@@ -1,90 +1,66 @@
 package uk.gov.hmcts.reform.opal.authorisation.model;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
+
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import uk.gov.hmcts.opal.common.user.authorisation.model.PermissionDescriptor;
 
 class PermissionsTest {
 
-    @Test
-    void toPermissionOrNull_returnsPermissionForValidDescription() {
-        Permissions permission = Permissions.toPermissionOrNull(Permissions.ACCOUNT_ENQUIRY.description);
-        assertEquals(Permissions.ACCOUNT_ENQUIRY, permission);
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("permissionDescriptions")
+    void toPermissionOrNull_returnsPermissionForValidDescription(Permissions expected, String description) {
+        assertEquals(expected, Permissions.toPermissionOrNull(description));
     }
 
     @Test
     void toPermissionOrNull_returnsPermissionForValidEnumName() {
-        Permissions permission = Permissions.toPermissionOrNull(Permissions.ACCOUNT_ENQUIRY.name());
-        assertEquals(Permissions.ACCOUNT_ENQUIRY, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsProcessAndAllocatePaymentsPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Process and Allocate Payments");
-        assertEquals(Permissions.PROCESS_AND_ALLOCATE_PAYMENTS, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsAutoEnforcementPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Auto Enforcement");
-        assertEquals(Permissions.AUTO_ENFORCEMENT, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsViewInterfaceFilesPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("View Interface Files");
-        assertEquals(Permissions.VIEW_INTERFACE_FILES, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsCreateInterfaceFilesPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Create Interface Files");
-        assertEquals(Permissions.CREATE_INTERFACE_FILES, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsAccountMaintenanceMinorCreditorPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Account Maintenance - Minor Creditor");
-        assertEquals(Permissions.ACCOUNT_MAINTENANCE_MINOR_CREDITOR, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsDraftCasefileCreatorPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Create and Manage Draft Casefiles");
-        assertEquals(Permissions.CREATE_MANAGE_DRAFT_CASEFILES, permission);
-    }
-
-    @Test
-    void toPermissionOrNull_returnsDraftCasefileCheckerPermission() {
-        Permissions permission = Permissions.toPermissionOrNull("Check and validate draft Casefiles");
-        assertEquals(Permissions.CHECK_VALIDATE_DRAFT_CASEFILES, permission);
-    }
-
-    @Test
-    void suspensePermissions_haveExpectedDescriptorsAndCanBeResolved() {
-        assertPermission(Permissions.VIEW_SUSPENSE_ITEMS, 25L, "View Suspense Items");
-        assertPermission(Permissions.MANAGE_SUSPENSE_ITEMS, 26L, "Manage Suspense Items");
-    }
-
-    @Test
-    void alternatePaymentReferences_hasExpectedDescriptorAndCanBeResolved() {
-        assertPermission(Permissions.MANAGE_ALTERNATE_PAYMENT_REFERENCES, 24L,
-            "Manage Alternate Payment References");
+        assertEquals(Permissions.ACCOUNT_ENQUIRY, Permissions.toPermissionOrNull(Permissions.ACCOUNT_ENQUIRY.name()));
     }
 
     @Test
     void toPermissionOrNull_returnsNullForInvalidDescription() {
-        Permissions permission = Permissions.toPermissionOrNull("NOT_A_PERMISSION");
-        assertNull(permission);
+        assertNull(Permissions.toPermissionOrNull("NOT_A_PERMISSION"));
     }
 
-    private void assertPermission(Permissions permission, long expectedId, String expectedDescription) {
-        assertEquals(expectedId, permission.id);
-        assertEquals(expectedDescription, permission.description);
-        assertEquals(permission, Permissions.toPermissionOrNull(expectedDescription));
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("permissionDetails")
+    void permission_hasExpectedDescriptorAndCanBeResolved(Permissions permission, long id, String description) {
+        assertEquals(id, permission.id);
+        assertEquals(description, permission.description);
+        assertEquals(permission, Permissions.toPermissionOrNull(description));
         assertEquals(permission, Permissions.toPermissionOrNull(permission.name()));
-        assertEquals(expectedId, permission.getDescriptor().getId());
-        assertEquals(expectedDescription, permission.getDescriptor().getDescription());
+
+        PermissionDescriptor descriptor = permission.getDescriptor();
+        assertEquals(id, descriptor.getId());
+        assertEquals(description, descriptor.getDescription());
+    }
+
+    private static Stream<Arguments> permissionDescriptions() {
+        return Stream.of(
+            arguments(Permissions.ACCOUNT_ENQUIRY, "Account Enquiry"),
+            arguments(Permissions.PROCESS_AND_ALLOCATE_PAYMENTS, "Process and Allocate Payments"),
+            arguments(Permissions.AUTO_ENFORCEMENT, "Auto Enforcement"),
+            arguments(Permissions.VIEW_INTERFACE_FILES, "View Interface Files"),
+            arguments(Permissions.CREATE_INTERFACE_FILES, "Create Interface Files"),
+            arguments(Permissions.ACCOUNT_MAINTENANCE_MINOR_CREDITOR, "Account Maintenance - Minor Creditor"),
+            arguments(Permissions.CREATE_MANAGE_DRAFT_CASEFILES, "Create and Manage Draft Casefiles"),
+            arguments(Permissions.CHECK_VALIDATE_DRAFT_CASEFILES, "Check and validate draft Casefiles")
+        );
+    }
+
+    private static Stream<Arguments> permissionDetails() {
+        return Stream.of(
+            arguments(Permissions.MANAGE_ALTERNATE_PAYMENT_REFERENCES, 24L, "Manage Alternate Payment References"),
+            arguments(Permissions.VIEW_SUSPENSE_ITEMS, 25L, "View Suspense Items"),
+            arguments(Permissions.MANAGE_SUSPENSE_ITEMS, 26L, "Manage Suspense Items"),
+            arguments(Permissions.REVERSE_PAYMENT_REPORT, 28L, "Reversed Payments Report")
+        );
     }
 }

@@ -346,7 +346,7 @@ dependencies {
     }
   }
 
-  implementation('uk.gov.hmcts:opal-common-lib:0.3.43') {
+  implementation('uk.gov.hmcts:opal-common-lib:0.3.44') {
     exclude group: 'com.microsoft.azure', module: 'applicationinsights-spring-boot-starter'
   }
   implementation('uk.gov.hmcts:spring-exception-handler:1.0.3') {

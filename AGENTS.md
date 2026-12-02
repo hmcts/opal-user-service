@@ -28,3 +28,9 @@ Clone the `opal-dev-agent-skills` repository and follow its README to install th
 - Default local port is `4555`.
 - Baseline validation is usually `./gradlew build`.
 - This repo also has `integration`, `functional`, and `smoke` Gradle tasks.
+
+<!-- opal-superpowers-policy:start -->
+## Superpowers artifacts
+
+- Treat Superpowers design and implementation-plan artifacts as local-only. Keep them under ignored `docs/superpowers/` paths. Never stage, force-add, commit, or relocate them into a tracked path to bypass ignore rules unless the user explicitly requests it.
+<!-- opal-superpowers-policy:end -->

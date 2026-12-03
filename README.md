@@ -1,135 +1,43 @@
-# opal-user-service
+# Opal User Service
 
-## Building the application
+Opal User Service provides user state, permissions, and role mapping for Opal.
+It runs on Java 21 and uses the checked-in Gradle wrapper.
 
-The project uses [Gradle](https://gradle.org) as a build tool. It already contains
-`./gradlew` wrapper script, so there's no need to install gradle.
+## Getting started
 
-To build the project execute the following command:
-
-```bash
-  ./gradlew build
-```
-
-## Running the application
-
-Create the image of the application by executing the following command:
+Use the [local development guide](docs/LOCAL_DEVELOPMENT.md) to start the
+service with shared infrastructure, standalone Compose, or IntelliJ. The local
+API defaults to port `4555`.
 
 ```bash
-  ./gradlew assemble
+curl -fsS http://localhost:4555/health
 ```
 
-Create docker image:
+Use the [Bruno collection](bruno/README.md) to exercise the API.
 
-```bash
-  docker-compose build
-```
+## Building and testing
 
-Run the distribution (created in `build/install/opal-user-service` directory)
-by executing the following command:
+| Task | Purpose |
+| --- | --- |
+| `./gradlew build` | Full build. See the [existing database task and exclusion](docs/TESTING.md#baseline-and-focused-commands). |
+| `./gradlew test` | Unit tests. |
+| `./gradlew integration` | Integration tests with Testcontainers where needed. |
+| `./gradlew dbUnitTest` | Verify the [existing Draft Casefiles pgTAP suite](docs/TESTING.md#existing-pgtap-suite). |
+| `./gradlew functional` | Functional checks and Serenity reporting against a running service. |
+| `./gradlew smoke` | Smoke checks and Serenity reporting against a running service. |
 
-```bash
-  docker-compose up
-```
+See [Testing](docs/TESTING.md) for prerequisites, focused tasks, and reports.
 
-This will start the API container exposing the application's port
-(set to `4555` in this template app).
-The database is available on `jdbc:postgresql://localhost:5433/opal-user-db` with username and password `opal-user`.
+## Engineering guidance
 
-## Running within IntelliJ
-
-You can run the code for testing/debugging purposes within IntelliJ, but you will still need to run
-the `opal-user-db` database container in the background. The class to run is
-`uk.gov.hmcts.reform.opal.Application`, and you will need to provide the following envvar:
-```bash
-OPAL_USER_DB_PORT=5433
-```
-
-## Testing
-
-In order to test if the application is up, you can call its health endpoint:
-
-```bash
-  curl http://localhost:4555/health
-```
-
-You should get a response similar to this:
-
-```
-  {"status":"UP","diskSpace":{"status":"UP","total":249644974080,"free":137188298752,"threshold":10485760}}
-```
-
-### Running functional tests
-
-Functional tests live under `src/functionalTest` and call the running service over HTTP.
-By default they target `http://localhost:4555`. To run them against another environment,
-set `TEST_URL` first.
-
-Run the default Opal functional suite:
-
-```bash
-./gradlew functionalOpal
-```
-
-Run the full functional task with report aggregation:
-
-```bash
-./gradlew functional
-```
-
-Run the toggle-only functional scenarios:
-
-```bash
-./gradlew functionalOpalToggle
-```
-
-The default functional suite only runs scenarios under `src/functionalTest/resources/features/functional`.
-Toggle scenarios are kept separately under `src/functionalTest/resources/features/toggle`
-and should only be run against an environment with the expected feature-flag configuration.
-
-Run the functional tests against a non-local environment:
-
-```bash
-TEST_URL=http://localhost:4555 ./gradlew functionalOpal
-TEST_URL=https://<target-host> ./gradlew functionalOpalToggle
-```
-
-Serenity HTML output is copied to:
-
-```bash
-functional-test-report/index.html
-```
-
-### Alternative script to run application
-
-To skip all the setting up and building, just execute the following command:
-
-```bash
-./bin/run-in-docker.sh
-```
-
-For more information:
-
-```bash
-./bin/run-in-docker.sh -h
-```
-
-Script includes bare minimum environment variables necessary to start api instance. Whenever any variable is changed or any other script regarding docker image/container build, the suggested way to ensure all is cleaned up properly is by this command:
-
-```bash
-docker-compose rm
-```
-
-It clears stopped containers correctly. Might consider removing clutter of images too, especially the ones fiddled with:
-
-```bash
-docker images
-
-docker image rm <image-id>
-```
-
-There is no need to remove postgres and java or similar core images.
+- [Agent instructions](AGENTS.md) and [repository standards](docs/REPO_GUIDELINES.md)
+- [Contributing](docs/CONTRIBUTING.md) and [code review](docs/CODE_REVIEW_GUIDELINES.md)
+- [OpenAPI](docs/OPENAPI_GUIDELINES.md), [database migrations](docs/DATABASE_MIGRATIONS.md),
+  and [build alerts](docs/BUILD_ALERTS.md)
+- Definitions of Done for [common](docs/COMMON_DEFINITION_OF_DONE.md),
+  [backend](docs/BACKEND_DEFINITION_OF_DONE.md), and
+  [database](docs/DATABASE_DEFINITION_OF_DONE.md) changes
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+This project is licensed under the [MIT License](LICENSE).

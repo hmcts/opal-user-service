@@ -45,9 +45,7 @@ public class UserStatePermissionsStepDef extends BaseStepDef {
 
     @Then("The user state contains Write Off in business unit {int}")
     public void userStateContainsWriteOffIn(int businessUnitId) {
-        assertThat(businessUnitsWithWriteOff(finesBusinessUnits()))
-            .as("Fines business units with Write Off")
-            .contains(businessUnitId);
+        assertPermissionInBusinessUnit(WRITE_OFF_PERMISSION_ID, "Write Off", businessUnitId);
     }
 
     @Then("The user state has no Write Off in any Fines business unit other than {int}")
@@ -74,6 +72,10 @@ public class UserStatePermissionsStepDef extends BaseStepDef {
      */
     @Then("The user state contains permission {int} named {string} in business unit {int}")
     public void userStateContainsPermission(int permissionId, String description, int businessUnitId) {
+        assertPermissionInBusinessUnit(permissionId, description, businessUnitId);
+    }
+
+    private void assertPermissionInBusinessUnit(long permissionId, String description, int businessUnitId) {
         assertThat(finesBusinessUnits())
             .as("Business unit %s in user state", businessUnitId)
             .filteredOn(unit -> unit.path("business_unit_id").asInt() == businessUnitId)

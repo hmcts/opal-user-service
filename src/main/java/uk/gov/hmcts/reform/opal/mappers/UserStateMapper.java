@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserV2Dto;
-import uk.gov.hmcts.opal.common.user.authorisation.client.dto.DomainDto;
+import uk.gov.hmcts.opal.common.user.authorisation.client.dto.DomainV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.PermissionDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.PermissionV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateDto;
@@ -17,12 +17,11 @@ import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUser;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUserV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
-import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsers;
+import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsersV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Permission;
 import uk.gov.hmcts.opal.common.user.authorisation.model.PermissionV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStatus;
-import uk.gov.hmcts.reform.opal.authorisation.model.Permissions;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitUserEntity;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitUserRoleEntity;
 import uk.gov.hmcts.reform.opal.entity.UserEntity;
@@ -85,12 +84,6 @@ public interface UserStateMapper {
         return result;
     }
 
-
-    @Mapping(source = "businessUnitUserId", target = "businessUnitUserId")
-    @Mapping(source = "businessUnitId", target = "businessUnitId")
-    @Mapping(source = "businessUnitUserRoleList", target = "permissions")
-    BusinessUnitUser toBusinessUnitUser(BusinessUnitUserEntity businessUnitUser);
-
     @Mapping(source = "businessUnitUserId", target = "businessUnitUserId")
     @Mapping(source = "businessUnitId", target = "businessUnitId")
     @Mapping(source = "businessUnitUserRoleList", target = "permissions")
@@ -112,7 +105,7 @@ public interface UserStateMapper {
         + ".getUserId(), userEntity.getBusinessUnitUsers()))")
     UserStateV2 toUserStateV2(UserEntity userEntity, @Context  Clock clock);
 
-    default Map<Domain, DomainBusinessUnitUsers> mapBusinessUnitUsersToDomainBusinessUnitUsers(
+    default Map<Domain, DomainBusinessUnitUsersV2> mapBusinessUnitUsersToDomainBusinessUnitUsers(
         Long userId,
         Set<BusinessUnitUserEntity> businessUnitUsers) {
 
@@ -160,7 +153,7 @@ public interface UserStateMapper {
             .toList();
     }
 
-    default Map<Domain, DomainBusinessUnitUsers> groupBusinessUnitUsersByDomain(
+    default Map<Domain, DomainBusinessUnitUsersV2> groupBusinessUnitUsersByDomain(
         List<BusinessUnitUserEntity> businessUnitUsers) {
 
         // Group BU users by domain.
@@ -175,8 +168,8 @@ public interface UserStateMapper {
             });
 
         // Convert the map *values* from Lists to DomainDto
-        EnumMap<Domain, DomainBusinessUnitUsers> domains = new EnumMap<>(Domain.class);
-        groupedByDomain.forEach((domain, users) -> domains.put(domain, DomainBusinessUnitUsers.builder()
+        EnumMap<Domain, DomainBusinessUnitUsersV2> domains = new EnumMap<>(Domain.class);
+        groupedByDomain.forEach((domain, users) -> domains.put(domain, DomainBusinessUnitUsersV2.builder()
             .businessUnitUsers(users.stream()
                 .sorted(Comparator.comparing(BusinessUnitUserEntity::getBusinessUnitUserId))
                 .map(this::toBusinessUnitUserV2)
@@ -186,19 +179,19 @@ public interface UserStateMapper {
         return domains;
     }
 
-    default Map<Domain, DomainDto> mapUserStateV2DomainsToDto(Map<Domain, DomainBusinessUnitUsers> domains) {
+    default Map<Domain, DomainV2Dto> mapUserStateV2DomainsToDto(Map<Domain, DomainBusinessUnitUsersV2> domains) {
         if (domains == null || domains.isEmpty()) {
             return new EnumMap<>(Domain.class);
         }
 
-        EnumMap<Domain, DomainDto> mappedDomains = new EnumMap<>(Domain.class);
+        EnumMap<Domain, DomainV2Dto> mappedDomains = new EnumMap<>(Domain.class);
         domains.forEach((domain, domainBusinessUnitUsers) -> {
             if (domainBusinessUnitUsers == null || domainBusinessUnitUsers.getBusinessUnitUsers() == null) {
-                mappedDomains.put(domain, DomainDto.builder().businessUnitUsers(List.of()).build());
+                mappedDomains.put(domain, DomainV2Dto.builder().businessUnitUsers(List.of()).build());
                 return;
             }
 
-            mappedDomains.put(domain, DomainDto.builder()
+            mappedDomains.put(domain, DomainV2Dto.builder()
                 .businessUnitUsers(domainBusinessUnitUsers.getBusinessUnitUsers().stream()
                     .map(this::toBusinessUnitUserV2Dto)
                     .toList())
@@ -229,27 +222,11 @@ public interface UserStateMapper {
             .map(BusinessUnitUserRoleEntity::getRole)
             .filter(Objects::nonNull)
             .flatMap(role -> role.getApplicationFunctionList().stream())
-            .map(PermissionV2::fromPermissionName)
+            .map(PermissionV2::fromPermissionCode)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
     }
 
-    default Set<Permission> mapBusinessUnitUsersRoleEntityToPermission(
-        Set<BusinessUnitUserRoleEntity> businessUnitUserRoleList) {
-        if (businessUnitUserRoleList == null || businessUnitUserRoleList.isEmpty()) {
-            return Collections.emptySet();
-        }
-        return businessUnitUserRoleList.stream()
-            .map(BusinessUnitUserRoleEntity::getRole)
-            .filter(Objects::nonNull)
-            .flatMap(role -> role.getApplicationFunctionList().stream())
-            .map(Permissions::toPermissionOrNull)
-            .filter(Objects::nonNull)
-            .distinct()
-            .sorted(Comparator.comparingLong((Permissions permission) -> permission.id))
-            .map(permission -> new Permission(permission.id, permission.description))
-            .collect(Collectors.toSet());
-    }
 
     private Domain toDomainOrNull(String domainName) {
         if (domainName == null || domainName.isBlank()) {
@@ -278,13 +255,13 @@ public interface UserStateMapper {
         return userEntity.getStatusFromTime(LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC));
     }
 
-    default Map<Domain, DomainDto> toDomainsV2(Map<Domain, DomainBusinessUnitUsers> domains) {
+    default Map<Domain, DomainV2Dto> toDomainsV2(Map<Domain, DomainBusinessUnitUsersV2> domains) {
         return domains.entrySet().stream().collect(Collectors.toMap(
             Map.Entry::getKey, entry -> toDomainV2(entry.getValue())));
     }
 
-    default DomainDto toDomainV2(DomainBusinessUnitUsers domainBusinessUnitUsers) {
-        DomainDto domainDto = new DomainDto();
+    default DomainV2Dto toDomainV2(DomainBusinessUnitUsersV2 domainBusinessUnitUsers) {
+        DomainV2Dto domainDto = new DomainV2Dto();
         if (domainBusinessUnitUsers != null) {
             domainDto.setBusinessUnitUsers(
                 domainBusinessUnitUsers.getBusinessUnitUsers().stream()

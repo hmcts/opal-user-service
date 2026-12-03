@@ -37,3 +37,16 @@ applicationinsights-agent-*.jar
 # Ignore real Bruno environment files
 bruno/environments/*.bru
 /.codex/
+/.agents/skills/
+
+/.opal.env
+
+# Local Superpowers via skills CLI
+/.agents/skills/superpowers
+superpowers/
+.superpowers/
+**/superpowers/
+**/.superpowers/
+/docs/superpowers/specs/
+/docs/superpowers/plans/
+/skills-lock.json

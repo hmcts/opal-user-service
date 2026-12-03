@@ -154,6 +154,10 @@ class UserRepositoryIntegrationTest extends BaseIntegrationTest {
                           "permission_name": "Account Maintenance"
                         },
                         {
+                          "permission_code": "CHECK_VALIDATE_DRAFT_ACCOUNTS",
+                          "permission_name": "Check and Validate Draft Accounts"
+                        },
+                        {
                           "permission_code":"COLLECTION_ORDER",
                           "permission_name":"Collection Order"
                         },

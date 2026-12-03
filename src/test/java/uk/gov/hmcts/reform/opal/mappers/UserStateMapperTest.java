@@ -2,7 +2,7 @@ package uk.gov.hmcts.reform.opal.mappers;
 
 import static java.util.Collections.emptySet;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
+import static org.assertj.core.groups.Tuple.tuple;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
@@ -21,12 +21,10 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserDto;
-import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUserV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
-import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsers;
+import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsersV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.PermissionV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStatus;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
@@ -47,14 +45,16 @@ class UserStateMapperTest {
     private final DomainEntity fines = DomainEntity.builder().name("fines").build();
     private final DomainEntity confiscations = DomainEntity.builder().name("confiscation").build();
 
-    String permAE = PermissionV2.ACCOUNT_ENQUIRY.getPermissionName();
-    String permAEN = PermissionV2.ACCOUNT_ENQUIRY_NOTES.getPermissionName();
-    String permCVDA = PermissionV2.CHECK_VALIDATE_DRAFT_ACCOUNTS.getPermissionName();
-    String permCO = PermissionV2.COLLECTION_ORDER.getPermissionName();
-    String permSAVA = PermissionV2.SEARCH_AND_VIEW_ACCOUNTS.getPermissionName();
-    String permVIF = PermissionV2.VIEW_INTERFACE_FILES.getPermissionName();
-    String permCIF = PermissionV2.CREATE_INTERFACE_FILES.getPermissionName();
-    String permAMMC = PermissionV2.ACCOUNT_MAINTENANCE_MINOR_CREDITOR.getPermissionName();
+    String permAE = PermissionV2.ACCOUNT_ENQUIRY.getPermissionCode();
+    String permAEN = PermissionV2.ACCOUNT_ENQUIRY_NOTES.getPermissionCode();
+    String permCVDA = PermissionV2.CHECK_VALIDATE_DRAFT_ACCOUNTS.getPermissionCode();
+    String permCO = PermissionV2.COLLECTION_ORDER.getPermissionCode();
+    String permSAVA = PermissionV2.SEARCH_AND_VIEW_ACCOUNTS.getPermissionCode();
+    String permVIF = PermissionV2.VIEW_INTERFACE_FILES.getPermissionCode();
+    String permCIF = PermissionV2.CREATE_INTERFACE_FILES.getPermissionCode();
+    String permAMMC = PermissionV2.ACCOUNT_MAINTENANCE_MINOR_CREDITOR.getPermissionCode();
+    String permVSI = PermissionV2.VIEW_SUSPENSE_ITEMS.getPermissionCode();
+    String permMSI = PermissionV2.MANAGE_SUSPENSE_ITEMS.getPermissionCode();
     String permBadName = "BAD_NAME";
 
     private final LocalDateTime nowUtc = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
@@ -69,26 +69,6 @@ class UserStateMapperTest {
         when(user.getUsername()).thenReturn("username");
         when(user.getVersion()).thenReturn(BigInteger.valueOf(321L));
         when(user.getStatusFromTime(nowUtc)).thenReturn(UserStatus.ACTIVE);
-    }
-
-    @Test
-    void toUserStateDto_mapsUserFieldsAndBusinessUnitUsers() {
-
-        // Arrange
-        BusinessUnitUserDto buu1 = mock(BusinessUnitUserDto.class);
-        BusinessUnitUserDto buu2 = mock(BusinessUnitUserDto.class);
-        List<BusinessUnitUserDto> businessUnitUsers = List.of(buu1, buu2);
-
-        // Act
-        UserStateDto dto = mapper.toUserStateDto(user, businessUnitUsers, clock);
-
-        // Assert
-        assertThat(dto.getUserId()).isEqualTo(123L);
-        assertThat(dto.getUsername()).isEqualTo("username");
-        assertThat(dto.getName()).isEqualTo("token");
-        assertThat(dto.getVersion()).isEqualTo(BigInteger.valueOf(321L));
-        assertThat(dto.getStatus()).isEqualTo("active");
-        assertThat(dto.getBusinessUnitUsers()).containsExactly(buu1, buu2);
     }
 
     @Test
@@ -273,7 +253,7 @@ class UserStateMapperTest {
             .systemUser(true)
             .cacheName("USER_STATE_subject-123")
             .domains(java.util.Map.of(
-                Domain.FINES, DomainBusinessUnitUsers.builder()
+                Domain.FINES, DomainBusinessUnitUsersV2.builder()
                     .businessUnitUsers(List.of(
                         BusinessUnitUserV2.builder()
                             .businessUnitUserId("ABC123")
@@ -410,8 +390,32 @@ class UserStateMapperTest {
             .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
                 .extracting("permissionCode", "permissionName")
                 .containsExactly(
-                    org.assertj.core.groups.Tuple.tuple("CREATE_INTERFACE_FILES", "Create Interface Files"),
-                    org.assertj.core.groups.Tuple.tuple("VIEW_INTERFACE_FILES", "View Interface Files")
+                    tuple("CREATE_INTERFACE_FILES", "Create Interface Files"),
+                    tuple("VIEW_INTERFACE_FILES", "View Interface Files")
+                ));
+    }
+
+    @Test
+    void toUserStateV2Dto_mapsSuspensePermissions() {
+
+        // Arrange
+        RoleEntity role = buildRole("suspense-role", List.of(permVSI, permMSI));
+        Set<BusinessUnitUserEntity> businessUnitUserEntityList = Set.of(
+            buildBusinessUnitUserEntity("SUS123", fines, (short) 41, Set.of(role))
+        );
+        when(user.getBusinessUnitUsers()).thenReturn(businessUnitUserEntityList);
+
+        // Act
+        UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
+
+        // Assert
+        assertThat(dto.getDomains().get(Domain.FINES).getBusinessUnitUsers())
+            .singleElement()
+            .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
+                .extracting("permissionCode", "permissionName")
+                .containsExactly(
+                    tuple("MANAGE_SUSPENSE_ITEMS", "Manage Suspense Items"),
+                    tuple("VIEW_SUSPENSE_ITEMS", "View Suspense Items")
                 ));
     }
 

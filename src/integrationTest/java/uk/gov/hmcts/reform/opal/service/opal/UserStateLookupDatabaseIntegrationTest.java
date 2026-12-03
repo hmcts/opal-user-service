@@ -13,7 +13,7 @@ import uk.gov.hmcts.common.exceptions.standard.UnauthorizedException;
 import uk.gov.hmcts.opal.common.spring.security.OpalJwtAuthenticationToken;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUserV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
-import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsers;
+import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsersV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
 import uk.gov.hmcts.reform.opal.AbstractIntegrationTest;
 import uk.gov.hmcts.reform.opal.service.synchronise.TestHelperUtil;
@@ -48,7 +48,7 @@ class UserStateLookupDatabaseIntegrationTest extends AbstractIntegrationTest {
 
         assertEquals(500000000L, result.getUserId());
         assertEquals("opal-test@HMCTS.NET", result.getUsername());
-        DomainBusinessUnitUsers domainBusinessUnitUsers = result.getDomainBusinessUnitUsers(Domain.FINES);
+        DomainBusinessUnitUsersV2 domainBusinessUnitUsers = result.getDomainBusinessUnitUsers(Domain.FINES);
         assertEquals(7, domainBusinessUnitUsers.getBusinessUnitUsers().size());
 
         assertTrue(domainBusinessUnitUsers.getBusinessUnitUserForBusinessUnit((short) 70).isPresent());
@@ -65,8 +65,8 @@ class UserStateLookupDatabaseIntegrationTest extends AbstractIntegrationTest {
             domainBusinessUnitUsers.getBusinessUnitUserForBusinessUnit((short) 73);
 
         assertTrue(businessUnit70.isPresent());
-        //BU 70 has two roles with 6 unqiue perms between them
-        assertEquals(5, businessUnit70.get().getPermissions().size());
+        //  BU 70 has two roles with 6 unique perms between them
+        assertEquals(6, businessUnit70.get().getPermissions().size());
         assertTrue(businessUnit73.isPresent());
         assertTrue(businessUnit73.get().getPermissions().isEmpty());
     }

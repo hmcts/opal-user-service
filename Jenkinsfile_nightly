@@ -32,7 +32,12 @@ try {
         contentType: 'APPLICATION_JSON',
         requestBody: JsonOutput.toJson([
           event_type: 'opal-nightly-build',
-          client_payload: [result: result, build_url: env.BUILD_URL, sha: env.GIT_COMMIT ?: '']
+          client_payload: [
+            result: result,
+            build_url: env.BUILD_URL,
+            sha: env.GIT_COMMIT ?: '',
+            duration_ms: currentBuild.duration
+          ]
         ]),
         quiet: true,
         timeout: 15,

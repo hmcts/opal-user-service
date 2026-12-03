@@ -1,4 +1,4 @@
-@Opal
+@Opal @JIRA-STORY:PO-12521 @JIRA-EPIC:PO-12491
 Feature: Write Off permission in user state
 
   Scenario: Return Write Off only in the granted business unit

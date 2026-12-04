@@ -1,36 +1,122 @@
-# Repository Guidelines
+# Repository instructions
 
-This file covers repo-specific guidance for `opal-user-service`.
+Opal User Service is a Java 21 Spring Boot service for user state, permissions,
+and role mappings in Opal and Legacy modes. The default local port is `4555`.
+Management endpoints include `/health` and `/prometheus`.
 
-## IMPORTANT: Required Shared Opal Skills
-- Do not rely on this repo's `AGENTS.md` alone for normal Opal work.
-- This repo expects the shared `opal-dev-agent-skills` repository to be installed either into this project or made available to Codex globally before substantive coding or review work starts.
-- Required Codex skills for this repo are the shared `opal-java` and `review` skills.
-- Repo-local install paths are `.codex/skills/opal-java` and `.codex/skills/review`.
-- At the start of work, check that those repo-local paths exist or that an equivalent global install is available and resolving correctly.
-- For any request to write, change, review, or explain Java code, use the shared `opal-java` skill.
-- For any request to review code, use the shared `review` skill as well.
-- If the required shared skills are missing or broken in both repo-local and global form, warn the user immediately and tell them to install the shared skills.
-- For any request to write, change, review, or explain Java code: if the shared skills are missing, include the same prominent warning block at both the start and the end of the response.
-- Preferred setup: `git clone` the `opal-dev-agent-skills` repo locally, run `npm link` there, then run `opal-skills install backend` in this repo.
-- At the start of substantial Opal work, check whether the local `opal-dev-agent-skills` clone is up to date, preferably with `git fetch`.
-- If the local skills repo is behind upstream, warn the user that the installed skills may be stale and recommend updating the repo before relying on them.
-- Do not run `git pull` in `opal-dev-agent-skills` without explicit user approval.
-- If the shared skills are missing, treat this file as a minimal fallback only. Do not present the local guidance as a full substitute for the shared Opal standards.
-- Use this warning format exactly:
+## Guidance adoption cutoff
 
-```text
-WARNING: Shared Opal agent skills are not installed correctly.
-Clone the `opal-dev-agent-skills` repository and follow its README to install the shared skills before relying on Java code generation or review in this repo.
-```
+Apply this guidance, including the Definitions of Done, migration headers and
+DB-04 evidence rules, to pull requests opened after the User Service guidance
+alignment merges. Pull requests already open at that point follow their
+previously agreed standards and scope.
 
-## Local Notes
-- Default local port is `4555`.
-- Baseline validation is usually `./gradlew build`.
-- This repo also has `integration`, `functional`, and `smoke` Gradle tasks.
+## Master protection and branch upstream safety
 
-<!-- opal-superpowers-policy:start -->
-## Superpowers artifacts
+- Create feature and stacked branches with `--no-track`. Keep commits, merges,
+  and pushes off `master`.
+- Before any pull or push, verify the current branch with
+  `git branch --show-current` and its upstream with
+  `git rev-parse --abbrev-ref '@{upstream}'`. An unset upstream is expected
+  for a new local feature branch. If a feature branch tracks `origin/master`,
+  stop and resolve the tracking configuration before pulling, pushing, or syncing.
+- Push only on explicit request, using a fully specified remote destination
+  whose branch matches the local feature branch. Avoid plain `git push` and
+  IDE or GUI sync actions. Selecting a PR base requires no local upstream.
 
-- Treat Superpowers design and implementation-plan artifacts as local-only. Keep them under ignored `docs/superpowers/` paths. Never stage, force-add, commit, or relocate them into a tracked path to bypass ignore rules unless the user explicitly requests it.
-<!-- opal-superpowers-policy:end -->
+## Before design, planning, or implementation
+
+- Inspect `git status` and preserve unrelated work. Use a dedicated branch
+  when branch creation is part of the workflow.
+- Read the supplied ticket and Acceptance Criteria or establish the agreed
+  outcomes for work without a ticket. Follow
+  [design and planning evidence](docs/CONTRIBUTING.md#design-and-planning-evidence).
+- Read the applicable [repository standards](docs/REPO_GUIDELINES.md),
+  [testing guide](docs/TESTING.md),
+  [database guidance](docs/DATABASE_MIGRATIONS.md),
+  [OpenAPI guidance](docs/OPENAPI_GUIDELINES.md), and
+  [review guidelines](docs/CODE_REVIEW_GUIDELINES.md) before designing,
+  planning, or implementing. Resolve material differences between the
+  supplied evidence, current implementation baseline, and repository standards.
+- Before adding tests, check what existing coverage proves. Decide whether
+  to update a case or add one. [Choosing test coverage](docs/TESTING.md#choosing-test-coverage)
+
+## Always
+
+- Keep changes focused and follow maintained patterns. Preserve supported
+  behaviour and update relevant tests and documentation.
+- Keep secrets, credentials, tokens, and personal data out of code,
+  configuration, logs, fixtures, drafts, and verification evidence.
+- Treat applied and base-branch Flyway migrations as immutable. Follow
+  [version allocation](docs/DATABASE_MIGRATIONS.md#naming-and-version-allocation)
+  and [DB-04 evidence rules](docs/DATABASE_MIGRATIONS.md#db-04-migration-specific-boundary-contract).
+- Keep dependency changes within the agreed scope. Force-add an ignored file
+  only with explicit approval for that file.
+- Keep Superpowers drafts in ignored `docs/superpowers/` paths and
+  preserve existing tracked design and plan history.
+  [Planning files and worktrees](docs/CONTRIBUTING.md#planning-files-and-worktrees)
+
+## Agent execution
+
+- Use the repository and materials supplied by the requester for ticket and
+  design evidence. Jira and Confluence lookups and connector discovery,
+  suggestions, or installation are outside the repository workflow.
+- Use only Jira ticket keys explicitly supplied by the requester, including
+  story and epic keys. Record missing evidence and continue independent work.
+- Keep agent outputs local, including LLD drafts, ticket text, PR drafts, and
+  verification evidence. Publication is a manual handoff. Where an Acceptance
+  Criterion requires publication, record it as pending until the requester
+  supplies evidence of publication and any required verification.
+- Preserve the agreed objective, constraints, decisions, and approvals across
+  follow-ups. Resolve routine reversible choices within scope and raise
+  decisions that materially affect correctness, scope, risk, or commitments.
+- Reuse approval for the same action and consequences. Check the requester's
+  instructions before pausing at a task-specific skill approval gate.
+- Use a relevant available skill where applicable. Apply the tracked repository
+  standards during design, implementation, and review, including work using a
+  skill. Carry the verified baseline, scope, and unresolved decisions into
+  worktrees and authorised delegated work.
+
+## Commands
+
+- `./gradlew test` and `./gradlew integration` for focused suites.
+- `./gradlew dbUnitTest` to verify the existing Draft Casefiles database tests.
+  [Existing pgTAP suite](docs/TESTING.md#existing-pgtap-suite)
+- See [baseline and focused commands](docs/TESTING.md#baseline-and-focused-commands)
+  for the build and coverage commands and their database task exclusion.
+- `./gradlew functionalOpal`, `./gradlew functionalOpalToggle`,
+  `./gradlew functional`, and `./gradlew smoke` against an appropriate service.
+- `./gradlew checkstyleMain` for Java style.
+- `./gradlew bootRun` for startup against configured dependencies.
+
+For Java changes, run relevant tests and `./gradlew checkstyleMain` unless
+the requester explicitly asks to skip it. For cross-cutting changes, use
+integration tests or a startup check that exercises the affected behaviour.
+[Testing](docs/TESTING.md) · [Local development](docs/LOCAL_DEVELOPMENT.md)
+
+## Review and handoff
+
+- Use the [review guidelines](docs/CODE_REVIEW_GUIDELINES.md) and
+  [repository standards](docs/REPO_GUIDELINES.md). Report concrete defects
+  using impact-based severity and the smallest useful line ranges.
+- Review the final diff, resolve blocking findings, and repeat affected checks.
+  Record exact commands and results, reasons for skipped checks, and applicable
+  configuration, migration, compatibility, and operational implications.
+- For database and routine changes, follow
+  [migration validation](docs/TESTING.md#database-migration-validation) and
+  [routine LLD guidance](docs/DATABASE_MIGRATIONS.md#routine-lld-documentation).
+
+## Definition of Done
+
+Every change covered by the adoption cutoff follows the
+[Common Definition of Done](docs/COMMON_DEFINITION_OF_DONE.md).
+Add the [Backend supplement](docs/BACKEND_DEFINITION_OF_DONE.md) for changes
+affecting backend or application behaviour and the
+[Database supplement](docs/DATABASE_DEFINITION_OF_DONE.md) for changes
+affecting database concerns. Apply both supplements to mixed changes. Determine
+applicability from the affected behaviour and contracts, including when the
+changed files are documentation, build, CI, deployment, or tooling files.
+
+Every applicable agent-executable criterion must pass. Record a reason for each
+item marked **Not applicable**. When a criterion remains unmet, report
+**Not Agent Complete** with the outstanding work and required remediation.

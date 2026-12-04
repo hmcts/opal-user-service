@@ -1,23 +1,40 @@
-**Before creating a pull request make sure that:**
+### Jira link
 
-- [ ] commit messages are meaningful and follow good commit message guidelines
-- [ ] README and other documentation has been updated / added (if needed)
-- [ ] tests have been updated / new tests has been added (if needed)
+<!-- Provide the supplied Jira key and link, or explain why this work has no Jira ticket. -->
 
-Please remove this line and everything above and fill the following sections:
+### Change description
 
+<!-- Map each applicable Acceptance Criterion or agreed outcome to the change and its verification. -->
 
-### JIRA link (if applicable) ###
+### Testing done
 
+<!-- List exact commands, results, environments, manual scenarios, and checks skipped with reasons. -->
 
+### Human verification and limitations
 
-### Change description ###
+<!-- For each outstanding check, give the scenario, required setup, and expected result. Include known limitations and follow-up. -->
 
+### Breaking change
 
+<!-- Describe breaking, migration, configuration, compatibility, deployment-order, rollout, rollback, or operational impact. -->
 
-**Does this PR introduce a breaking change?** (check one with "x")
+### Security Vulnerability Assessment
 
-```
-[ ] Yes
-[ ] No
-```
+<!-- Describe the assessment and any CVE suppression, its rationale, expiry, and mitigating controls. -->
+
+### Checklist
+
+- [ ] Applicable Acceptance Criteria or agreed outcomes are addressed and mapped to evidence.
+- [ ] Commits follow the contribution convention.
+- [ ] Documentation is updated where needed.
+- [ ] Tests cover the affected behaviour where needed.
+- [ ] Applicable database changes include DB-04 evidence from repeatable
+  direct PostgreSQL checks or a justified no-assertion decision. Record
+  applicable fresh and upgrade results and unverified scenarios.
+- [ ] Testing evidence is complete, including relevant checks skipped.
+- [ ] Human verification, limitations, assumptions, and follow-up work are disclosed.
+- [ ] Agent review is complete, blocking findings are resolved, and affected checks were repeated.
+- [ ] A security assessment is included.
+- [ ] Breaking changes are described.
+- [ ] Flyway, configuration, deployment, or operational impact is described.
+- [ ] Sensitive-data handling has been reviewed.

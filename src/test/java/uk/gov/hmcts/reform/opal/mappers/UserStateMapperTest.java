@@ -3,7 +3,6 @@ package uk.gov.hmcts.reform.opal.mappers;
 import static java.util.Collections.emptySet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
@@ -22,15 +21,13 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserDto;
-import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateV2Dto;
-import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUser;
+import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUserV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
-import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsers;
-import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
+import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsersV2;
+import uk.gov.hmcts.opal.common.user.authorisation.model.PermissionV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.UserStatus;
-import uk.gov.hmcts.reform.opal.authorisation.model.Permissions;
+import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitEntity;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitUserEntity;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitUserRoleEntity;
@@ -48,16 +45,16 @@ class UserStateMapperTest {
     private final DomainEntity fines = DomainEntity.builder().name("fines").build();
     private final DomainEntity confiscations = DomainEntity.builder().name("confiscation").build();
 
-    String permAE = Permissions.ACCOUNT_ENQUIRY.description;
-    String permAEN = Permissions.ACCOUNT_ENQUIRY_NOTES.description;
-    String permCVDA = Permissions.CHECK_VALIDATE_DRAFT_ACCOUNTS.description;
-    String permCO = Permissions.COLLECTION_ORDER.description;
-    String permSAVA = Permissions.SEARCH_AND_VIEW_ACCOUNTS.description;
-    String permVIF = Permissions.VIEW_INTERFACE_FILES.description;
-    String permCIF = Permissions.CREATE_INTERFACE_FILES.description;
-    String permAMMC = Permissions.ACCOUNT_MAINTENANCE_MINOR_CREDITOR.description;
-    String permVSI = Permissions.VIEW_SUSPENSE_ITEMS.description;
-    String permMSI = Permissions.MANAGE_SUSPENSE_ITEMS.description;
+    String permAE = PermissionV2.ACCOUNT_ENQUIRY.getPermissionCode();
+    String permAEN = PermissionV2.ACCOUNT_ENQUIRY_NOTES.getPermissionCode();
+    String permCVDA = PermissionV2.CHECK_VALIDATE_DRAFT_ACCOUNTS.getPermissionCode();
+    String permCO = PermissionV2.COLLECTION_ORDER.getPermissionCode();
+    String permSAVA = PermissionV2.SEARCH_AND_VIEW_ACCOUNTS.getPermissionCode();
+    String permVIF = PermissionV2.VIEW_INTERFACE_FILES.getPermissionCode();
+    String permCIF = PermissionV2.CREATE_INTERFACE_FILES.getPermissionCode();
+    String permAMMC = PermissionV2.ACCOUNT_MAINTENANCE_MINOR_CREDITOR.getPermissionCode();
+    String permVSI = PermissionV2.VIEW_SUSPENSE_ITEMS.getPermissionCode();
+    String permMSI = PermissionV2.MANAGE_SUSPENSE_ITEMS.getPermissionCode();
     String permBadName = "BAD_NAME";
 
     private final LocalDateTime nowUtc = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
@@ -72,25 +69,6 @@ class UserStateMapperTest {
         when(user.getUsername()).thenReturn("username");
         when(user.getVersion()).thenReturn(BigInteger.valueOf(321L));
         when(user.getStatusFromTime(nowUtc)).thenReturn(UserStatus.ACTIVE);
-    }
-
-    @Test
-    void toUserStateDto_mapsUserFieldsAndBusinessUnitUsers() {
-
-        // Arrange
-        BusinessUnitUserDto buu1 = mock(BusinessUnitUserDto.class);
-        BusinessUnitUserDto buu2 = mock(BusinessUnitUserDto.class);
-        List<BusinessUnitUserDto> businessUnitUsers = List.of(buu1, buu2);
-        // Act
-        UserStateDto dto = mapper.toUserStateDto(user, businessUnitUsers, clock);
-
-        // Assert
-        assertThat(dto.getUserId()).isEqualTo(123L);
-        assertThat(dto.getUsername()).isEqualTo("username");
-        assertThat(dto.getName()).isEqualTo("token");
-        assertThat(dto.getVersion()).isEqualTo(BigInteger.valueOf(321L));
-        assertThat(dto.getStatus()).isEqualTo("active");
-        assertThat(dto.getBusinessUnitUsers()).containsExactly(buu1, buu2);
     }
 
     @Test
@@ -125,28 +103,6 @@ class UserStateMapperTest {
           "cache_name": null,
           "is_system_user": false,
           "domains": {
-            "confiscation": {
-              "business_unit_users": [
-                {
-                  "business_unit_user_id": "GHI789",
-                  "business_unit_id": 51,
-                  "permissions": [
-                    {
-                      "permission_id": 3,
-                      "permission_name": "Account Enquiry"
-                    },
-                    {
-                      "permission_id": 6,
-                      "permission_name": "Search and view accounts"
-                    },
-                    {
-                      "permission_id": 20,
-                      "permission_name": "Account Maintenance - Minor Creditor"
-                    }
-                  ]
-                }
-              ]
-            },
             "fines": {
               "business_unit_users": [
                 {
@@ -154,20 +110,20 @@ class UserStateMapperTest {
                   "business_unit_id": 41,
                   "permissions": [
                     {
-                      "permission_id": 2,
-                      "permission_name": "Account Enquiry - Account Notes"
-                    },
-                    {
-                      "permission_id": 3,
+                      "permission_code": "ACCOUNT_ENQUIRY",
                       "permission_name": "Account Enquiry"
                     },
                     {
-                      "permission_id": 4,
-                      "permission_name": "Collection Order"
+                      "permission_code": "ACCOUNT_ENQUIRY_NOTES",
+                      "permission_name": "Account Enquiry - Account Notes"
                     },
                     {
-                      "permission_id": 5,
+                      "permission_code": "CHECK_VALIDATE_DRAFT_ACCOUNTS",
                       "permission_name": "Check and Validate Draft Accounts"
+                    },
+                    {
+                      "permission_code": "COLLECTION_ORDER",
+                      "permission_name": "Collection Order"
                     }
                   ]
                 },
@@ -176,15 +132,37 @@ class UserStateMapperTest {
                   "business_unit_id": 42,
                   "permissions": [
                     {
-                      "permission_id": 2,
+                      "permission_code": "ACCOUNT_ENQUIRY_NOTES",
                       "permission_name": "Account Enquiry - Account Notes"
                     },
                     {
-                      "permission_id": 4,
+                      "permission_code": "COLLECTION_ORDER",
                       "permission_name": "Collection Order"
                     },
                     {
-                      "permission_id": 6,
+                      "permission_code": "SEARCH_AND_VIEW_ACCOUNTS",
+                      "permission_name": "Search and view accounts"
+                    }
+                  ]
+                }
+              ]
+            },
+            "confiscation": {
+              "business_unit_users": [
+                {
+                  "business_unit_user_id": "GHI789",
+                  "business_unit_id": 51,
+                  "permissions": [
+                    {
+                      "permission_code": "ACCOUNT_ENQUIRY",
+                      "permission_name": "Account Enquiry"
+                    },
+                    {
+                        "permission_code":"ACCOUNT_MAINTENANCE_MINOR_CREDITOR",
+                        "permission_name":"Account Maintenance Minor Creditor"
+                    },
+                    {
+                      "permission_code": "SEARCH_AND_VIEW_ACCOUNTS",
                       "permission_name": "Search and view accounts"
                     }
                   ]
@@ -197,6 +175,7 @@ class UserStateMapperTest {
 
         assertThat(objectMapper.readTree(objectMapper.writeValueAsString(dto)))
             .isEqualTo(objectMapper.readTree(expected));
+
         assertThat(expected).doesNotContain(permBadName);
     }
 
@@ -235,7 +214,7 @@ class UserStateMapperTest {
                           "business_unit_id": 51,
                           "permissions": [
                             {
-                              "permission_id": 6,
+                              "permission_code": "SEARCH_AND_VIEW_ACCOUNTS",
                               "permission_name": "Search and view accounts"
                             }
                           ]
@@ -274,9 +253,9 @@ class UserStateMapperTest {
             .systemUser(true)
             .cacheName("USER_STATE_subject-123")
             .domains(java.util.Map.of(
-                Domain.FINES, DomainBusinessUnitUsers.builder()
+                Domain.FINES, DomainBusinessUnitUsersV2.builder()
                     .businessUnitUsers(List.of(
-                        BusinessUnitUser.builder()
+                        BusinessUnitUserV2.builder()
                             .businessUnitUserId("ABC123")
                             .businessUnitId((short) 41)
                             .permissions(emptySet())
@@ -347,8 +326,14 @@ class UserStateMapperTest {
                           "business_unit_user_id": "ABC123",
                           "business_unit_id": 41,
                           "permissions": [
-                            {"permission_id": 2, "permission_name": "Account Enquiry - Account Notes"},
-                            {"permission_id": 3, "permission_name": "Account Enquiry"}
+                            {
+                              "permission_code": "ACCOUNT_ENQUIRY",
+                              "permission_name": "Account Enquiry"
+                            },
+                            {
+                              "permission_code": "ACCOUNT_ENQUIRY_NOTES",
+                              "permission_name": "Account Enquiry - Account Notes"
+                            }
                           ]
                         }
                       ]
@@ -403,10 +388,10 @@ class UserStateMapperTest {
         assertThat(dto.getDomains().get(Domain.FINES).getBusinessUnitUsers())
             .singleElement()
             .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
-                .extracting("permissionId", "permissionName")
+                .extracting("permissionCode", "permissionName")
                 .containsExactly(
-                    tuple(18L, "View Interface Files"),
-                    tuple(19L, "Create Interface Files")
+                    tuple("CREATE_INTERFACE_FILES", "Create Interface Files"),
+                    tuple("VIEW_INTERFACE_FILES", "View Interface Files")
                 ));
     }
 
@@ -427,10 +412,10 @@ class UserStateMapperTest {
         assertThat(dto.getDomains().get(Domain.FINES).getBusinessUnitUsers())
             .singleElement()
             .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
-                .extracting("permissionId", "permissionName")
+                .extracting("permissionCode", "permissionName")
                 .containsExactly(
-                    tuple(25L, "View Suspense Items"),
-                    tuple(26L, "Manage Suspense Items")
+                    tuple("MANAGE_SUSPENSE_ITEMS", "Manage Suspense Items"),
+                    tuple("VIEW_SUSPENSE_ITEMS", "View Suspense Items")
                 ));
     }
 

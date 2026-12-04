@@ -31,7 +31,8 @@ public enum Permissions {
     MANAGE_ALTERNATE_PAYMENT_REFERENCES(24, "Manage Alternate Payment References"),
     VIEW_SUSPENSE_ITEMS(25, "View Suspense Items"),
     MANAGE_SUSPENSE_ITEMS(26, "Manage Suspense Items"),
-    UPLOAD_VARIANT_BANKING_FILES(27, "Upload Variant Banking Files");
+    UPLOAD_VARIANT_BANKING_FILES(27, "Upload Variant Banking Files"),
+    REVERSE_PAYMENT_REPORT(28, "Reversed Payments Report");
 
     public final long id;
 

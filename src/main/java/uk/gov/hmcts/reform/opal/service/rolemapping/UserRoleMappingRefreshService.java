@@ -57,7 +57,7 @@ public class UserRoleMappingRefreshService {
                     userRepository.findByUsernameIgnoreCase(userMapping.emailAddress());
 
                 if (userOpt.isEmpty()) {
-                    log.error("No user found in DB for email {}, skipping", userMapping.emailAddress());
+                    log.error("No user found in DB for email, skipping");
                     failureCount++;
                     continue;
                 }
@@ -65,7 +65,7 @@ public class UserRoleMappingRefreshService {
                 String tokenSubject = userOpt.get().getTokenSubject();
 
                 if (tokenSubject == null || tokenSubject.isBlank()) {
-                    log.error("User {} has blank token_subject, skipping", userMapping.emailAddress());
+                    log.error("User has blank token_subject, skipping");
                     failureCount++;
                     continue;
                 }
@@ -76,8 +76,7 @@ public class UserRoleMappingRefreshService {
 
                 } catch (Exception e) {
                     log.error(
-                        "Failed to cache mapping for user {} (subject {}), skipping",
-                        userMapping.emailAddress(),
+                        "Failed to cache mapping (subject {}), skipping",
                         tokenSubject,
                         e
                     );
@@ -94,21 +93,11 @@ public class UserRoleMappingRefreshService {
 
                         if (tokenSubject != null && !tokenSubject.isBlank()) {
                             cacheService.deleteUserMapping(tokenSubject);
-
-                            log.warn(
-                                "Invalid CSV structure for email {}, cache entry removed",
-                                invalidEmail
-                            );
+                            log.warn("Invalid CSV structure, cache entry removed");
                         } else {
-                            log.warn(
-                                "Invalid CSV structure for email {}, token_subject missing",
-                                invalidEmail
-                            );
+                            log.warn("Invalid CSV structure token_subject missing");
                         }
-                    }, () -> log.warn(
-                        "Invalid CSV structure for email {}, user not found in DB",
-                        invalidEmail
-                    ));
+                    }, () -> log.warn("Invalid CSV structure user not found in DB"));
             }
 
             // --- Cleanup ---

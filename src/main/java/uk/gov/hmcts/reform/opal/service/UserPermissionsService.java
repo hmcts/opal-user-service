@@ -123,7 +123,7 @@ public class UserPermissionsService {
         try {
             redisTemplate.opsForValue().set(cacheKey, dtoJson, cacheTimeout, TimeUnit.MINUTES);
         } catch (DataAccessException e) {
-            log.warn("Unable to cache user state for user {}, reason: {}", user.getUsername(), e.getMessage());
+            log.warn("Unable to cache user state, reason: {}", e.getMessage());
         }
     }
 

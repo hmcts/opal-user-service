@@ -54,7 +54,7 @@ public class UserRoleMappingParser {
                     && !email.equals(previousEmail)
                     && userMappings.containsKey(email)) {
 
-                    log.warn("Email {} appears non-contiguously - marking as invalid", email);
+                    log.warn("Email appears non-contiguously - marking as invalid");
 
                     nonContigiousEmails.add(email);
                     userMappings.remove(email);

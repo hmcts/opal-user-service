@@ -165,7 +165,7 @@ public class UserPermissionsService {
                 .versionNumber(0L)
                 .build());
 
-        log.debug(":createUser: name: {}, new id: {}", userEntity.getTokenName(), userEntity.getUserId());
+        log.debug(":createUser: new id: {}", userEntity.getUserId());
         roleMappingRefreshService.forceRefreshOnNextRun();
         return userMapper.toUserDto(userEntity, clock);
     }
@@ -189,7 +189,7 @@ public class UserPermissionsService {
 
             UserEntity updatedUser = userRepository.saveAndFlush(existingUser);
 
-            log.debug(":updatedUser: name: {}, user id: {}", updatedUser.getTokenName(), updatedUser.getUserId());
+            log.debug(":updatedUser: user id: {}", updatedUser.getUserId());
             return userMapper.toUserDto(updatedUser, clock);
         }
     }
@@ -209,7 +209,7 @@ public class UserPermissionsService {
 
         UserEntity updatedUser = userRepository.saveAndFlush(existingUser);
 
-        log.debug(":updatedUser: name: {}, user id: {}", updatedUser.getTokenName(), updatedUser.getUserId());
+        log.debug(":updatedUser: user id: {}", updatedUser.getUserId());
         return userMapper.toUserDto(updatedUser, clock);
     }
 

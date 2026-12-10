@@ -21,8 +21,7 @@ import java.util.Objects;
 @Slf4j(topic = "opal.AuthenticationService")
 @Service
 @RequiredArgsConstructor
-public class
-AuthenticationService {
+public class AuthenticationService {
 
     private final TokenValidator tokenValidator;
     private final AzureDao azureDao;

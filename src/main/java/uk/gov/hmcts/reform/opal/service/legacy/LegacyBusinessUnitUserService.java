@@ -42,7 +42,7 @@ public class LegacyBusinessUnitUserService {
             if (response.isException()) {
                 log.error(":getBusinessUnitUserIds: Exception", response.exception);
             } else if (response.isLegacyFailure()) {
-                log.error(":getBusinessUnitUserIds: Legacy Failure: Body:\n{}", response.body);
+                log.error(":getBusinessUnitUserIds: Legacy Failure");
             }
         } else if (response.isSuccessful()) {
             log.debug(":getBusinessUnitUserIds: Legacy Gateway response: Success.");

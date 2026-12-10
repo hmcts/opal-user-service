@@ -44,7 +44,7 @@ public class LegacyUserService {
             if (response.isException()) {
                 log.error(":getUser: Exception", response.exception);
             } else if (response.isLegacyFailure()) {
-                log.error(":getUser: Legacy Failure: Body:\n{}", response.body);
+                log.error(":getUser: Legacy Failure");
             }
         } else if (response.isSuccessful()) {
             log.debug(":getUser: Legacy Gateway response: Success.");

@@ -23,6 +23,8 @@ import uk.gov.hmcts.opal.common.launchdarkly.FeatureToggle;
 import uk.gov.hmcts.opal.common.launchdarkly.service.FeatureToggleApi;
 import uk.gov.hmcts.opal.common.user.authentication.model.AccessTokenResponse;
 import uk.gov.hmcts.opal.common.user.authentication.service.AccessTokenService;
+import uk.gov.hmcts.opal.common.user.authorisation.model.UserStateV2;
+import uk.gov.hmcts.opal.common.util.SecurityUtil;
 import uk.gov.hmcts.reform.opal.authentication.service.TestingSupportAccessTokenService;
 import uk.gov.hmcts.reform.opal.service.opal.UserService;
 
@@ -108,6 +110,13 @@ public class TestingSupportController {
         userService.activateUser(userId, request.activationDate());
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/examine-user-state")
+    public ResponseEntity<UserStateV2> examineToken() {
+        UserStateV2 userstate = SecurityUtil.getOpalJwtAuthenticationTokenForCurrentUser().getUserState();
+
+        return ResponseEntity.ok(userstate);
     }
 
     record TestingSupportTokenResponse(@JsonProperty("access_token") String accessToken) {

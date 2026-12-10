@@ -434,6 +434,29 @@ class UserStateMapperTest {
                 ));
     }
 
+    @Test
+    void toUserStateV2Dto_limitsWriteOffToGrantingBusinessUnit() {
+        RoleEntity writeOff = buildRole("write-off", List.of("WRITE_OFF"));
+        RoleEntity writeOffAndView = buildRole("write-off-and-view", List.of("WRITE_OFF", "SEARCH_AND_VIEW_ACCOUNTS"));
+        RoleEntity viewAccounts = buildRole("view-accounts", List.of("SEARCH_AND_VIEW_ACCOUNTS"));
+        when(user.getBusinessUnitUsers()).thenReturn(Set.of(
+            buildBusinessUnitUserEntity("WO0070", fines, (short) 70, Set.of(writeOff, writeOffAndView)),
+            buildBusinessUnitUserEntity("WO0068", fines, (short) 68, Set.of(viewAccounts))
+        ));
+
+        UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
+        List<BusinessUnitUserDto> units = dto.getDomains().get(Domain.FINES).getBusinessUnitUsers();
+
+        assertThat(units).filteredOn(unit -> "WO0070".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(tuple(6L, "Search and view accounts"), tuple(29L, "Write Off")));
+        assertThat(units).filteredOn(unit -> "WO0068".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(tuple(6L, "Search and view accounts")));
+    }
+
     // ===== Helpers =====
 
     private RoleEntity buildRole(String name, List<String> permNames) {

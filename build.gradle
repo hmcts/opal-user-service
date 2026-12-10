@@ -22,7 +22,7 @@ plugins {
 ext {
   log4JVersion = "2.26.1"
   logbackVersion = "1.5.12"
-  serenityVersion = "5.4.2"
+  serenityVersion = "5.4.3"
   cucumberVersion = "8.1.0"
   set('junit-jupiter.version', "6.1.3")
 }

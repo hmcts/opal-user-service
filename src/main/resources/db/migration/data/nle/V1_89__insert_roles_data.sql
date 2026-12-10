@@ -19,12 +19,12 @@ SELECT nextval('public.role_id_seq'),
        seed.role_name,
        seed.permissions
 FROM (VALUES
-    ('RM Account Enquiry',
+    ('TEST ONLY - RM Account Enquiry',
      ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS']::public.t_permissions_enum[]),
-    ('RM Account Maintenance',
+    ('TEST ONLY - RM Account Maintenance',
      ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS', 'RM_ACCOUNT_MAINTENANCE']::public.t_permissions_enum[]),
-    ('RM Creditor Bank Details Viewer',
+    ('TEST ONLY - RM Creditor Bank Details Viewer',
      ARRAY['RM_VIEW_CREDITOR_BANK_DETAILS']::public.t_permissions_enum[]),
-    ('RM Account Note Creator',
+    ('TEST ONLY - RM Account Note Creator',
      ARRAY['RM_ADD_ACCOUNT_NOTES']::public.t_permissions_enum[])
 ) AS seed(role_name, permissions);

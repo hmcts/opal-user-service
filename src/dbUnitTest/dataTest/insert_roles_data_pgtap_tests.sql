@@ -25,10 +25,10 @@ CREATE TEMP TABLE expected_roles (
     permissions text[] NOT NULL
 );
 INSERT INTO expected_roles VALUES
-    ('RM Account Enquiry', 1, ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS']),
-    ('RM Account Maintenance', 1, ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS', 'RM_ACCOUNT_MAINTENANCE']),
-    ('RM Creditor Bank Details Viewer', 1, ARRAY['RM_VIEW_CREDITOR_BANK_DETAILS']),
-    ('RM Account Note Creator', 1, ARRAY['RM_ADD_ACCOUNT_NOTES']);
+    ('TEST ONLY - RM Account Enquiry', 1, ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS']),
+    ('TEST ONLY - RM Account Maintenance', 1, ARRAY['RM_SEARCH_AND_VIEW_ACCOUNTS', 'RM_ACCOUNT_MAINTENANCE']),
+    ('TEST ONLY - RM Creditor Bank Details Viewer', 1, ARRAY['RM_VIEW_CREDITOR_BANK_DETAILS']),
+    ('TEST ONLY - RM Account Note Creator', 1, ARRAY['RM_ADD_ACCOUNT_NOTES']);
 
 CREATE TEMP VIEW target_rows AS
 SELECT r.*
@@ -54,12 +54,12 @@ WHERE (r.role_id, r.version_number) = (t.role_id, t.version_number)
   AND t.version_number = 1;
 
 INSERT INTO public.roles (version_number, opal_domain_id, role_name, application_function_list)
-SELECT 1, d.opal_domain_id, 'RM Account Enquiry', ARRAY[]::public.t_permissions_enum[]
+SELECT 1, d.opal_domain_id, 'TEST ONLY - RM Account Enquiry', ARRAY[]::public.t_permissions_enum[]
 FROM public.domain d
 WHERE d.opal_domain_name = 'Fines'
   AND NOT EXISTS (
       SELECT 1 FROM public.roles r
-      WHERE r.opal_domain_id = d.opal_domain_id AND r.role_name = 'RM Account Enquiry'
+      WHERE r.opal_domain_id = d.opal_domain_id AND r.role_name = 'TEST ONLY - RM Account Enquiry'
         AND r.version_number = 1
   );
 
@@ -85,11 +85,11 @@ SELECT bag_eq('SELECT * FROM public.business_unit_user_roles', 'SELECT * FROM gr
 -- Expected: PostgreSQL rejects the real INSERT and leaves the complete role and grant data intact.
 DELETE FROM public.roles r USING target_rows t
 WHERE (r.role_id, r.version_number) = (t.role_id, t.version_number)
-  AND t.role_name <> 'RM Account Note Creator';
+  AND t.role_name <> 'TEST ONLY - RM Account Note Creator';
 UPDATE public.roles r SET application_function_list = ARRAY[]::public.t_permissions_enum[]
 FROM target_rows t
 WHERE (r.role_id, r.version_number) = (t.role_id, t.version_number)
-  AND t.role_name = 'RM Account Note Creator';
+  AND t.role_name = 'TEST ONLY - RM Account Note Creator';
 
 CREATE TEMP TABLE roles_before_conflict AS TABLE public.roles;
 SELECT throws_ok((SELECT body FROM candidate), '23505', NULL,

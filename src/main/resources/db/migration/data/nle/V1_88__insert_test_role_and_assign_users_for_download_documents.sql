@@ -73,7 +73,7 @@ target_assignments AS (
       JOIN target_roles tr
         ON tr.opal_domain_id = bu.opal_domain_id
      WHERE u.token_name LIKE 'opal-test%'
-       AND u.token_name <> 'opal-test-2'
+       AND u.token_name NOT IN ('opal-test-2', 'opal-test-11')
        AND NOT (
              u.token_name = 'opal-test-10'
              AND bu.business_unit_name = 'H&F, K&C (West London)'

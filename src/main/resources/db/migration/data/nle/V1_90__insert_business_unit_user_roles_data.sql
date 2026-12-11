@@ -14,12 +14,12 @@ INSERT INTO public.business_unit_user_roles (
 SELECT nextval('public.business_unit_user_role_id_seq'),
        m.business_unit_user_id,
        r.role_id
-FROM (VALUES
-    (500000000, 'opal-test',    'TEST ONLY - RM Account Maintenance'),
-    (500000000, 'opal-test',    'TEST ONLY - RM Creditor Bank Details Viewer'),
-    (500000000, 'opal-test',    'TEST ONLY - RM Account Note Creator'),
-    (500000009, 'opal-test-10', 'TEST ONLY - RM Account Enquiry')
-) AS t(user_id, token_name, role_name)
+FROM   (VALUES
+           (500000000, 'opal-test',    'TEST ONLY - RM Account Maintenance'),
+           (500000000, 'opal-test',    'TEST ONLY - RM Creditor Bank Details Viewer'),
+           (500000000, 'opal-test',    'TEST ONLY - RM Account Note Creator'),
+           (500000009, 'opal-test-10', 'TEST ONLY - RM Account Enquiry')
+       ) AS t(user_id, token_name, role_name)
 JOIN public.users u ON u.user_id = t.user_id
                     AND u.token_name = t.token_name
 JOIN public.business_unit_users m ON m.user_id = u.user_id

@@ -1,15 +1,19 @@
 /**
  * OPAL Program
+ *
  * MODULE      : insert_business_unit_user_roles_data_pgtap_tests.sql
  * DESCRIPTION : Verify BU44 Account Details grants, effective access, retry and preservation.
+ *
  * CHANGE HISTORY:
  * Date        Author        Ticket     Nature of Change
+ * ----------  ------------  ---------  --------------------------------------
  * 10/12/2026  Chris Larkin  PO-12774   Initial pgTAP test suite.
  */
+
 \set ON_ERROR_STOP on
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap;
-SELECT no_plan();
+SELECT plan(14);
 
 -- -----------------------------------------------------------------------------
 -- Scenario: Flyway has assigned the four Account Details roles in BU44.

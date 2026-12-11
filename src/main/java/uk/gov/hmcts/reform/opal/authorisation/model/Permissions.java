@@ -32,7 +32,8 @@ public enum Permissions {
     VIEW_SUSPENSE_ITEMS(25, "View Suspense Items"),
     MANAGE_SUSPENSE_ITEMS(26, "Manage Suspense Items"),
     UPLOAD_VARIANT_BANKING_FILES(27, "Upload Variant Banking Files"),
-    WRITE_OFF(29L, "Write Off");
+    WRITE_OFF(29L, "Write Off"),
+    DOWNLOAD_DOCUMENTS(30, "Download Documents");
 
     public final long id;
 

@@ -66,6 +66,7 @@ public interface UserStateMapper {
     @Mapping(source = "businessUnitUserId", target = "businessUnitUserId")
     @Mapping(source = "businessUnitId", target = "businessUnitId")
     @Mapping(source = "businessUnitUserRoleList", target = "permissions")
+    @Mapping(source = "businessUnit.businessUnitType", target = "businessUnitType")
     BusinessUnitUser toBusinessUnitUser(BusinessUnitUserEntity businessUnitUser);
 
     @Mapping(source = "userEntity.userId", target = "userId")

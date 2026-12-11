@@ -25,6 +25,7 @@ import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateDto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateV2Dto;
+import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitType;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUser;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
 import uk.gov.hmcts.opal.common.user.authorisation.model.DomainBusinessUnitUsers;
@@ -143,7 +144,8 @@ class UserStateMapperTest {
                       "permission_id": 20,
                       "permission_name": "Account Maintenance - Minor Creditor"
                     }
-                  ]
+                  ],
+                  "business_unit_type": "Accounting Division"
                 }
               ]
             },
@@ -169,7 +171,8 @@ class UserStateMapperTest {
                       "permission_id": 5,
                       "permission_name": "Check and Validate Draft Accounts"
                     }
-                  ]
+                  ],
+                  "business_unit_type": "Accounting Division"
                 },
                 {
                   "business_unit_user_id": "DEF456",
@@ -187,7 +190,8 @@ class UserStateMapperTest {
                       "permission_id": 6,
                       "permission_name": "Search and view accounts"
                     }
-                  ]
+                  ],
+                  "business_unit_type": "Accounting Division"
                 }
               ]
             }
@@ -238,7 +242,8 @@ class UserStateMapperTest {
                               "permission_id": 6,
                               "permission_name": "Search and view accounts"
                             }
-                          ]
+                          ],
+                          "business_unit_type": "Accounting Division"
                         }
                       ]
                     }
@@ -280,6 +285,7 @@ class UserStateMapperTest {
                             .businessUnitUserId("ABC123")
                             .businessUnitId((short) 41)
                             .permissions(emptySet())
+                            .businessUnitType(BusinessUnitType.ACCOUNTING_DIVISION)
                             .build()
                     ))
                     .build()
@@ -307,7 +313,8 @@ class UserStateMapperTest {
                         {
                           "business_unit_user_id": "ABC123",
                           "business_unit_id": 41,
-                          "permissions": []
+                          "permissions": [],
+                          "business_unit_type": "Accounting Division"
                         }
                       ]
                     }
@@ -349,7 +356,8 @@ class UserStateMapperTest {
                           "permissions": [
                             {"permission_id": 2, "permission_name": "Account Enquiry - Account Notes"},
                             {"permission_id": 3, "permission_name": "Account Enquiry"}
-                          ]
+                          ],
+                          "business_unit_type": "Accounting Division"
                         }
                       ]
                     }
@@ -470,7 +478,11 @@ class UserStateMapperTest {
                                                                DomainEntity domain,
                                                                Short businessUnitId,
                                                                Set<RoleEntity> roles) {
-        BusinessUnitEntity bu = BusinessUnitEntity.builder().domain(domain).businessUnitId(businessUnitId).build();
+        BusinessUnitEntity bu = BusinessUnitEntity.builder()
+            .domain(domain)
+            .businessUnitId(businessUnitId)
+            .businessUnitType(uk.gov.hmcts.reform.opal.entity.BusinessUnitType.ACCOUNTING_DIVISION)
+            .build();
         BusinessUnitUserEntity buu = BusinessUnitUserEntity.builder()
             .businessUnitUserId(id)
             .businessUnit(bu)

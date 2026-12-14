@@ -75,11 +75,7 @@ public class UserRoleMappingRefreshService {
                     refreshedSubjects.add(tokenSubject);
 
                 } catch (Exception e) {
-                    log.error(
-                        "Failed to cache mapping (subject {}), skipping",
-                        tokenSubject,
-                        e
-                    );
+                    log.error("Failed to cache mapping, skipping", e);
                     failureCount++;
                 }
             }

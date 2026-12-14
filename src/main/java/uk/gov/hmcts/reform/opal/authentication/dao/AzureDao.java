@@ -25,7 +25,7 @@ public class AzureDao {
     public OAuthProviderRawResponse fetchAccessToken(String code, AuthProviderConfigurationProperties providerConfig,
                                                      AuthConfigurationProperties configuration)
         throws AzureDaoException {
-        log.debug("Fetching access token(s) for authorization code: {}", code);
+        log.debug("Fetching access token(s)");
 
         if (StringUtils.isBlank(code)) {
             throw new AzureDaoException("Null code not permitted");

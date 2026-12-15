@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import uk.gov.hmcts.opal.common.user.authorisation.client.dto.BusinessUnitUserV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.client.dto.UserStateV2Dto;
 import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitUserV2;
 import uk.gov.hmcts.opal.common.user.authorisation.model.Domain;
@@ -430,15 +431,15 @@ class UserStateMapperTest {
         ));
 
         UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
-        List<BusinessUnitUserDto> units = dto.getDomains().get(Domain.FINES).getBusinessUnitUsers();
+        List<BusinessUnitUserV2Dto> units = dto.getDomains().get(Domain.FINES).getBusinessUnitUsers();
 
         assertThat(units).filteredOn(unit -> "WO0070".equals(unit.getBusinessUnitUserId()))
             .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
-                .extracting("permissionId", "permissionName")
+                .extracting("permissionCode", "permissionName")
                 .containsExactly(tuple(6L, "Search and view accounts"), tuple(29L, "Write Off")));
         assertThat(units).filteredOn(unit -> "WO0068".equals(unit.getBusinessUnitUserId()))
             .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
-                .extracting("permissionId", "permissionName")
+                .extracting("permissionCode", "permissionName")
                 .containsExactly(tuple(6L, "Search and view accounts")));
     }
 

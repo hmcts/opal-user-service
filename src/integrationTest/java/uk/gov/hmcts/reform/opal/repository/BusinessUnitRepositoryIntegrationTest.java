@@ -8,7 +8,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import uk.gov.hmcts.reform.opal.AbstractIntegrationTest;
 import uk.gov.hmcts.reform.opal.entity.BusinessUnitEntity;
-import uk.gov.hmcts.reform.opal.entity.BusinessUnitType;
+import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_CLASS;

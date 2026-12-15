@@ -481,7 +481,7 @@ class UserStateMapperTest {
         BusinessUnitEntity bu = BusinessUnitEntity.builder()
             .domain(domain)
             .businessUnitId(businessUnitId)
-            .businessUnitType(uk.gov.hmcts.reform.opal.entity.BusinessUnitType.ACCOUNTING_DIVISION)
+            .businessUnitType(BusinessUnitType.ACCOUNTING_DIVISION)
             .build();
         BusinessUnitUserEntity buu = BusinessUnitUserEntity.builder()
             .businessUnitUserId(id)

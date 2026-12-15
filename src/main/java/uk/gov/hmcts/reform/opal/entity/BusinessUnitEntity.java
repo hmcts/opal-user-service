@@ -15,6 +15,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.ColumnTransformer;
+import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitType;
 
 @Entity
 @Table(name = "business_units")

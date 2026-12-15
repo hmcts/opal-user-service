@@ -112,13 +112,6 @@ public class TestingSupportController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/examine-user-state")
-    public ResponseEntity<UserStateV2> examineToken() {
-        UserStateV2 userstate = SecurityUtil.getOpalJwtAuthenticationTokenForCurrentUser().getUserState();
-
-        return ResponseEntity.ok(userstate);
-    }
-
     record TestingSupportTokenResponse(@JsonProperty("access_token") String accessToken) {
     }
 

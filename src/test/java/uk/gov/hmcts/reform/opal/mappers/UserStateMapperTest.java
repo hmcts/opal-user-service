@@ -421,7 +421,7 @@ class UserStateMapperTest {
     }
 
     @Test
-    void toUserStateV2Dto_limitsWriteOffToGrantingBusinessUnit() {
+    void toUserStateV2Dto_filtersUnsupportedWriteOffPermission() {
         RoleEntity writeOff = buildRole("write-off", List.of("WRITE_OFF"));
         RoleEntity writeOffAndView = buildRole("write-off-and-view", List.of("WRITE_OFF", "SEARCH_AND_VIEW_ACCOUNTS"));
         RoleEntity viewAccounts = buildRole("view-accounts", List.of("SEARCH_AND_VIEW_ACCOUNTS"));
@@ -436,11 +436,11 @@ class UserStateMapperTest {
         assertThat(units).filteredOn(unit -> "WO0070".equals(unit.getBusinessUnitUserId()))
             .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
                 .extracting("permissionCode", "permissionName")
-                .containsExactly(tuple(6L, "Search and view accounts"), tuple(29L, "Write Off")));
+                .containsExactly(tuple("SEARCH_AND_VIEW_ACCOUNTS", "Search and view accounts")));
         assertThat(units).filteredOn(unit -> "WO0068".equals(unit.getBusinessUnitUserId()))
             .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
                 .extracting("permissionCode", "permissionName")
-                .containsExactly(tuple(6L, "Search and view accounts")));
+                .containsExactly(tuple("SEARCH_AND_VIEW_ACCOUNTS", "Search and view accounts")));
     }
 
     // ===== Helpers =====

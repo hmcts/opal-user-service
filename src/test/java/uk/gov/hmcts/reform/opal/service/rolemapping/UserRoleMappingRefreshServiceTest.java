@@ -124,11 +124,4 @@ class UserRoleMappingRefreshServiceTest {
         // ASSERT
         verify(cacheService).clearLastUpdateAt();
     }
-
-    private UserEntity user(String username, String subject) {
-        UserEntity user = new UserEntity();
-        user.setUsername(username);
-        user.setTokenSubject(subject);
-        return user;
-    }
 }

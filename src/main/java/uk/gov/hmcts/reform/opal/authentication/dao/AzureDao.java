@@ -54,7 +54,7 @@ public class AzureDao {
                 OAuthProviderRawResponse.class
             );
 
-            log.debug("Obtained access token for authorization code: {}, {}", code, tokenResponse);
+            log.debug("Obtained access token");
             return tokenResponse;
 
         } catch (JacksonException e) {

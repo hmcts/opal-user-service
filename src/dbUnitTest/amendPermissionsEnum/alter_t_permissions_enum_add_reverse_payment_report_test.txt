@@ -1,0 +1,45 @@
+SET
+
+Time: 3.736 ms
+
+NOTICE:  === TEST 01 - Verify t_permissions_enum exists ===
+
+NOTICE:  TEST 01 PASSED: t_permissions_enum exists.
+
+DO
+
+Time: 97.456 ms
+
+NOTICE:  === TEST 02 - Verify REVERSE_PAYMENT_REPORT exists ===
+
+NOTICE:  TEST 02 PASSED: REVERSE_PAYMENT_REPORT exists.
+
+DO
+
+Time: 4.998 ms
+
+NOTICE:  === TEST 03 - Verify enum type comment ===
+
+NOTICE:  TEST 03 PASSED: Enum type comment is correct.
+
+DO
+
+Time: 11.941 ms
+
+BEGIN
+
+Time: 1.102 ms
+
+NOTICE:  === TEST 04 - Verify enum amendment is idempotent ===
+
+NOTICE:  enum label "REVERSE_PAYMENT_REPORT" already exists, skipping
+
+NOTICE:  TEST 04 PASSED: Enum amendment is idempotent.
+
+DO
+
+Time: 12.662 ms
+
+ROLLBACK
+
+Time: 0.242 ms

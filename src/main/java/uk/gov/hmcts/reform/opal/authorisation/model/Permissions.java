@@ -36,7 +36,8 @@ public enum Permissions {
     RM_SEARCH_AND_VIEW_ACCOUNTS(30L, "RM Search and View"),
     RM_ACCOUNT_MAINTENANCE(31L, "RM Account Maintenance"),
     RM_ADD_ACCOUNT_NOTES(32L, "RM Add Account Notes"),
-    RM_VIEW_CREDITOR_BANK_DETAILS(33L, "RM View Creditor Bank Details");
+    RM_VIEW_CREDITOR_BANK_DETAILS(33L, "RM View Creditor Bank Details"),
+    DOWNLOAD_DOCUMENTS(34L, "Download Documents");
 
     public final long id;
 

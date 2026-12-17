@@ -97,7 +97,8 @@ class UserRepositoryIntegrationTest extends BaseIntegrationTest {
                               "permission_id": 20,
                               "permission_name": "Account Maintenance - Minor Creditor"
                             }
-                          ]
+                          ],
+                          "business_unit_type": "Accounting Division"
                         }
                       ]
                     }
@@ -169,37 +170,44 @@ class UserRepositoryIntegrationTest extends BaseIntegrationTest {
                           "permission_id": 7,
                           "permission_name": "Account Maintenance"
                         }
-                      ]
+                      ],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L066JG",
                       "business_unit_id": 68,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L067JG",
                       "business_unit_id": 73,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L073JG",
                       "business_unit_id": 71,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L077JG",
                       "business_unit_id": 67,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L078JG",
                       "business_unit_id": 69,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     },
                     {
                       "business_unit_user_id": "L080JG",
                       "business_unit_id": 61,
-                      "permissions": []
+                      "permissions": [],
+                      "business_unit_type": "Accounting Division"
                     }
                   ]
                 }

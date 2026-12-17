@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.opal.entity;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
+import uk.gov.hmcts.opal.common.user.authorisation.model.BusinessUnitType;
 
 @Converter
 public class BusinessUnitTypeConverter implements AttributeConverter<BusinessUnitType, String> {

@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.opal.mappers;
 
 import static java.util.Collections.emptySet;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.groups.Tuple.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -55,6 +56,8 @@ class UserStateMapperTest {
     String permVIF = Permissions.VIEW_INTERFACE_FILES.description;
     String permCIF = Permissions.CREATE_INTERFACE_FILES.description;
     String permAMMC = Permissions.ACCOUNT_MAINTENANCE_MINOR_CREDITOR.description;
+    String permVSI = Permissions.VIEW_SUSPENSE_ITEMS.description;
+    String permMSI = Permissions.MANAGE_SUSPENSE_ITEMS.description;
     String permBadName = "BAD_NAME";
 
     private final LocalDateTime nowUtc = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC);
@@ -402,9 +405,56 @@ class UserStateMapperTest {
             .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
                 .extracting("permissionId", "permissionName")
                 .containsExactly(
-                    org.assertj.core.groups.Tuple.tuple(18L, "View Interface Files"),
-                    org.assertj.core.groups.Tuple.tuple(19L, "Create Interface Files")
+                    tuple(18L, "View Interface Files"),
+                    tuple(19L, "Create Interface Files")
                 ));
+    }
+
+    @Test
+    void toUserStateV2Dto_mapsSuspensePermissions() {
+
+        // Arrange
+        RoleEntity role = buildRole("suspense-role", List.of(permVSI, permMSI));
+        Set<BusinessUnitUserEntity> businessUnitUserEntityList = Set.of(
+            buildBusinessUnitUserEntity("SUS123", fines, (short) 41, Set.of(role))
+        );
+        when(user.getBusinessUnitUsers()).thenReturn(businessUnitUserEntityList);
+
+        // Act
+        UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
+
+        // Assert
+        assertThat(dto.getDomains().get(Domain.FINES).getBusinessUnitUsers())
+            .singleElement()
+            .satisfies(businessUnitUserDto -> assertThat(businessUnitUserDto.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(
+                    tuple(25L, "View Suspense Items"),
+                    tuple(26L, "Manage Suspense Items")
+                ));
+    }
+
+    @Test
+    void toUserStateV2Dto_limitsWriteOffToGrantingBusinessUnit() {
+        RoleEntity writeOff = buildRole("write-off", List.of("WRITE_OFF"));
+        RoleEntity writeOffAndView = buildRole("write-off-and-view", List.of("WRITE_OFF", "SEARCH_AND_VIEW_ACCOUNTS"));
+        RoleEntity viewAccounts = buildRole("view-accounts", List.of("SEARCH_AND_VIEW_ACCOUNTS"));
+        when(user.getBusinessUnitUsers()).thenReturn(Set.of(
+            buildBusinessUnitUserEntity("WO0070", fines, (short) 70, Set.of(writeOff, writeOffAndView)),
+            buildBusinessUnitUserEntity("WO0068", fines, (short) 68, Set.of(viewAccounts))
+        ));
+
+        UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
+        List<BusinessUnitUserDto> units = dto.getDomains().get(Domain.FINES).getBusinessUnitUsers();
+
+        assertThat(units).filteredOn(unit -> "WO0070".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(tuple(6L, "Search and view accounts"), tuple(29L, "Write Off")));
+        assertThat(units).filteredOn(unit -> "WO0068".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(tuple(6L, "Search and view accounts")));
     }
 
     // ===== Helpers =====

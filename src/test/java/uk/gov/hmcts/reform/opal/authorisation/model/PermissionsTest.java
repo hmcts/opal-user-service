@@ -1,8 +1,10 @@
 package uk.gov.hmcts.reform.opal.authorisation.model;
 
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class PermissionsTest {
@@ -62,8 +64,38 @@ class PermissionsTest {
     }
 
     @Test
+    void suspensePermissions_haveExpectedDescriptorsAndCanBeResolved() {
+        assertPermission(Permissions.VIEW_SUSPENSE_ITEMS, 25L, "View Suspense Items");
+        assertPermission(Permissions.MANAGE_SUSPENSE_ITEMS, 26L, "Manage Suspense Items");
+    }
+
+    @Test
+    void alternatePaymentReferences_hasExpectedDescriptorAndCanBeResolved() {
+        assertPermission(Permissions.MANAGE_ALTERNATE_PAYMENT_REFERENCES, 24L,
+            "Manage Alternate Payment References");
+    }
+
+    @Test
+    void writeOff_hasExpectedDescriptorAndUniqueId() {
+        Permissions writeOff = Permissions.toPermissionOrNull("WRITE_OFF");
+
+        assertNotNull(writeOff);
+        assertPermission(writeOff, 29L, "Write Off");
+        assertEquals(1L, Arrays.stream(Permissions.values()).filter(permission -> permission.id == 29L).count());
+    }
+
+    @Test
     void toPermissionOrNull_returnsNullForInvalidDescription() {
         Permissions permission = Permissions.toPermissionOrNull("NOT_A_PERMISSION");
         assertNull(permission);
+    }
+
+    private void assertPermission(Permissions permission, long expectedId, String expectedDescription) {
+        assertEquals(expectedId, permission.id);
+        assertEquals(expectedDescription, permission.description);
+        assertEquals(permission, Permissions.toPermissionOrNull(expectedDescription));
+        assertEquals(permission, Permissions.toPermissionOrNull(permission.name()));
+        assertEquals(expectedId, permission.getDescriptor().getId());
+        assertEquals(expectedDescription, permission.getDescriptor().getDescription());
     }
 }

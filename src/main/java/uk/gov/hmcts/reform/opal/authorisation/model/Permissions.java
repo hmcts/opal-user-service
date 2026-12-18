@@ -31,7 +31,14 @@ public enum Permissions {
     MANAGE_ALTERNATE_PAYMENT_REFERENCES(24, "Manage Alternate Payment References"),
     VIEW_SUSPENSE_ITEMS(25, "View Suspense Items"),
     MANAGE_SUSPENSE_ITEMS(26, "Manage Suspense Items"),
-    ROLE_MAPPING(27, "Role Mapping");
+    UPLOAD_VARIANT_BANKING_FILES(27, "Upload Variant Banking Files"),
+    WRITE_OFF(29L, "Write Off"),
+    RM_SEARCH_AND_VIEW_ACCOUNTS(30L, "RM Search and View"),
+    RM_ACCOUNT_MAINTENANCE(31L, "RM Account Maintenance"),
+    RM_ADD_ACCOUNT_NOTES(32L, "RM Add Account Notes"),
+    RM_VIEW_CREDITOR_BANK_DETAILS(33L, "RM View Creditor Bank Details"),
+    DOWNLOAD_DOCUMENTS(34L, "Download Documents"),
+    ROLE_MAPPING(35, "Role Mapping");
 
     public final long id;
 

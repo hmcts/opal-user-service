@@ -216,6 +216,23 @@ class UserPermissionsControllerGetIntegrationTest extends AbstractIntegrationTes
         assertThat(containsPermissionId(userState, 20)).isFalse();
     }
 
+    @Test
+    void getV2UserState_omitsWriteOffWithoutRole() throws Exception {
+        String subject = "k9LpT2xVqR8m";
+        Authentication auth = TestHelperUtil.createJwtPrincipal(subject, "opal-test@HMCTS.NET", "Pablo");
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        redisTemplate.delete("USER_STATE_" + subject);
+
+        String body = mockMvc.perform(get(V2_CURRENT_USER_STATE_URI))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn().getResponse().getContentAsString();
+
+        JsonNode userState = objectMapper.readTree(body);
+        assertThat(userState).isEqualTo(expectedV2UserState(false));
+        assertThat(containsPermissionId(userState, 29L)).isFalse();
+    }
+
     private boolean containsPermissionId(JsonNode node, long permissionId) {
         if (Long.toString(permissionId).equals(node.path("permission_id").asText())) {
             return true;

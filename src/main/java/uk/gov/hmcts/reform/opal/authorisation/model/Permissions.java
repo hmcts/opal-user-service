@@ -37,7 +37,8 @@ public enum Permissions {
     RM_ACCOUNT_MAINTENANCE(31L, "RM Account Maintenance"),
     RM_ADD_ACCOUNT_NOTES(32L, "RM Add Account Notes"),
     RM_VIEW_CREDITOR_BANK_DETAILS(33L, "RM View Creditor Bank Details"),
-    DOWNLOAD_DOCUMENTS(34L, "Download Documents");
+    DOWNLOAD_DOCUMENTS(34L, "Download Documents"),
+    GENERATE_STANDARD_LETTER(35L, "Generate Standard Letter");
 
     public final long id;
 

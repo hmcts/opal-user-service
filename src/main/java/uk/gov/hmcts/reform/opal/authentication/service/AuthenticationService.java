@@ -29,7 +29,7 @@ public class AuthenticationService {
 
     @LogAuditDetail(action = LogActions.LOG_IN)
     public URI loginOrRefresh(String accessToken, String redirectUri) {
-        log.debug("Initiated login or refresh flow with access token {}", accessToken);
+        log.debug("Initiated login or refresh flow");
 
         AuthenticationConfigurationPropertiesStrategy configStrategy = locator.locateAuthenticationConfiguration();
 
@@ -57,7 +57,7 @@ public class AuthenticationService {
     public String handleOauthCode(String code) {
         AuthenticationConfigurationPropertiesStrategy configStrategy = locator.locateAuthenticationConfiguration();
 
-        log.debug("Presented authorization code {}", code);
+        log.debug("Processing authorization code");
 
         OAuthProviderRawResponse tokenResponse;
         try {
@@ -90,7 +90,7 @@ public class AuthenticationService {
     public URI logout(String accessToken, String redirectUri) {
         AuthenticationConfigurationPropertiesStrategy configStrategy = locator.locateAuthenticationConfiguration();
 
-        log.debug("Initiated logout flow with access token {} and redirectUri {}", accessToken, redirectUri);
+        log.debug("Initiated logout flow with redirectUri {}", redirectUri);
 
         return configStrategy.getLogoutUri(accessToken, redirectUri);
     }

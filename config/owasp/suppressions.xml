@@ -34,17 +34,17 @@
     <packageUrl regex="true">^pkg:maven/com\.microsoft\.azure/applicationinsights\-(core|web)@.*$</packageUrl>
     <cve>CVE-2025-21199</cve>
   </suppress>
-  <suppress until="2026-12-15Z">
+  <suppress until="2027-01-25Z">
     <notes><![CDATA[
-    Reviewed 2026-10-15 against https://github.com/advisories/GHSA-97jf-46m3-8953.
-    CVE-2026-33117 affects local cryptographic verification in
-    com.azure:azure-security-keyvault-keys before 4.10.6. That library is absent from this
-    service's runtime classpath; this service uses Azure Blob Storage to read its role-mapping file.
-    Dependency-Check instead maps the generic Azure SDK CPE to azure-core (1.60.0),
-    azure-core-http-netty (1.16.8), and azure-json (1.5.1). Suppress only this false-positive
-    CVE/package combination. Recheck if Key Vault Keys is introduced or the advisory scope changes.
+    Reviewed 2026-12-15 against the Jenkins master scan and
+    https://github.com/advisories/GHSA-97jf-46m3-8953.
+    CVE-2026-33117 affects com.azure:azure-security-keyvault-keys before 4.10.6.
+    The User Service production runtime classpath resolves no Key Vault Keys package.
+    User Service uses Azure Blob Storage to read its role-mapping file. Dependency-Check
+    matched the three Maven packages below to the generic Azure SDK product identifier.
+    Limit this exception to the reported versions and remove it when the mapping is fixed.
     ]]></notes>
-    <packageUrl regex="true">^pkg:maven/com\.azure/(azure\-core|azure\-core\-http\-netty|azure\-json)@.*$</packageUrl>
+    <packageUrl regex="true">^pkg:maven/com\.azure/(azure-core@1\.61\.0|azure-core-http-netty@1\.17\.0|azure-json@1\.5\.1)$</packageUrl>
     <cve>CVE-2026-33117</cve>
   </suppress>
   <suppress until="2026-10-15Z">

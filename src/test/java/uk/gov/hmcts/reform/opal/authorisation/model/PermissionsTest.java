@@ -1,11 +1,11 @@
 package uk.gov.hmcts.reform.opal.authorisation.model;
 
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.util.Arrays;
+import org.junit.jupiter.api.Test;
 
 class PermissionsTest {
 
@@ -73,6 +73,12 @@ class PermissionsTest {
     void alternatePaymentReferences_hasExpectedDescriptorAndCanBeResolved() {
         assertPermission(Permissions.MANAGE_ALTERNATE_PAYMENT_REFERENCES, 24L,
             "Manage Alternate Payment References");
+    }
+
+    @Test
+    void roleMapping_hasExpectedDescriptorAndUniqueId() {
+        assertPermission(Permissions.ROLE_MAPPING, 35L, "Role Mapping");
+        assertEquals(1L, Arrays.stream(Permissions.values()).filter(permission -> permission.id == 35L).count());
     }
 
     @Test

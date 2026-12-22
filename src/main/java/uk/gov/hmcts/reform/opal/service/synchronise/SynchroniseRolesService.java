@@ -84,7 +84,7 @@ public class SynchroniseRolesService {
                 // legacy says "user currently has BU"
                 return pruneBusinessUnitsNotReturnedByLegacy(roleMap, legacyBuIds, user);
             } catch (UserMissingFromCacheException e) {
-                log.warn("Nothing in cache for : " + user.getTokenSubject());
+                log.warn("Nothing in cache for user id: " + user.getUserId());
                 return Map.of();
             }
         } catch (RuntimeException exception) {

@@ -81,7 +81,7 @@ public class RoleMappingCacheLookupService {
         for (Map.Entry<String, Set<String>> entry : cacheMap.entrySet()) {
             Long roleId = parseRoleId(user, entry.getKey());
             if (!roleService.roleExists(roleId)) {
-                log.warn("Cache roleId not found in database. user: {} roleId: {}", user.getTokenSubject(), roleId);
+                log.warn("Cache roleId not found in database. roleId: {}", roleId);
                 continue;
             }
 

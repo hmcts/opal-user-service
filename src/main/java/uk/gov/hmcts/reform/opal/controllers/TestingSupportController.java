@@ -68,7 +68,7 @@ public class TestingSupportController {
     @FeatureToggle(feature = RELEASE_1A, defaultValueProperty = RELEASE_1A_ENABLED_PROPERTY)
     public ResponseEntity<TestingSupportTokenResponse> getTokenForUser(@RequestHeader(value = X_USER_EMAIL)
                                                                        String userEmail) {
-        log.debug(":getTokenForUser: user: {}", userEmail);
+        log.debug(":getTokenForUser:");
         AccessTokenResponse accessTokenResponse = testingSupportAccessTokenService.getTestUserToken(userEmail);
         return ResponseEntity.ok(new TestingSupportTokenResponse(accessTokenResponse.getAccessToken()));
     }

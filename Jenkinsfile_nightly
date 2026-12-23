@@ -7,7 +7,7 @@ properties([
   pipelineTriggers([cron('H 07 * * 1-5')])
 ])
 
-@Library("Infrastructure@2.19.0")
+@Library("Infrastructure@2.19.1")
 
 def type = "java"
 def product = "opal"

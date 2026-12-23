@@ -32,6 +32,7 @@ public enum Permissions {
     VIEW_SUSPENSE_ITEMS(25, "View Suspense Items"),
     MANAGE_SUSPENSE_ITEMS(26, "Manage Suspense Items"),
     UPLOAD_VARIANT_BANKING_FILES(27, "Upload Variant Banking Files"),
+    REVERSE_PAYMENT_REPORT(28, "Reversed Payments Report"),
     WRITE_OFF(29L, "Write Off"),
     RM_SEARCH_AND_VIEW_ACCOUNTS(30L, "RM Search and View"),
     RM_ACCOUNT_MAINTENANCE(31L, "RM Account Maintenance"),

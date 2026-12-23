@@ -50,7 +50,6 @@ public class LegacyWrapperService {
             legacyGetUserGatewayResponse,
             "GetSystemUserIdsByEmail"
         );
-        log.debug("legacyGetUserResponse: {}", legacyGetUserResponse);
         return legacyGetUserResponse.getLibraUserIds() == null
             ? emptyList()
             : legacyGetUserResponse.getLibraUserIds();
@@ -65,7 +64,6 @@ public class LegacyWrapperService {
             legacyBusinessUnitUsersGatewayResponse,
             "GetBUUserIdsBySystemUserIds"
         );
-        log.debug("legacyBusinessUnitUsersResponse: {}", legacyBusinessUnitUsersResponse);
         return legacyBusinessUnitUsersResponse.getBusinessUnitUserIds() == null
             ? emptyList()
             : legacyBusinessUnitUsersResponse.getBusinessUnitUserIds();

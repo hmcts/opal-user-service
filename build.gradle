@@ -411,7 +411,7 @@ dependencies {
   testImplementation 'org.springframework.boot:spring-boot-testcontainers'
   testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
   testImplementation 'com.auth0:java-jwt:4.6.2'
-  testImplementation 'io.rest-assured:rest-assured:7.0.0'
+  testImplementation 'io.rest-assured:rest-assured:7.0.1'
   testImplementation 'org.testcontainers:junit-jupiter:1.21.4'
   testImplementation 'org.testcontainers:testcontainers-postgresql'
   testImplementation 'com.redis:testcontainers-redis'

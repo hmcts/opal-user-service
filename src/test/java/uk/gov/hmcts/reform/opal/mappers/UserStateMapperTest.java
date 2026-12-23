@@ -457,6 +457,26 @@ class UserStateMapperTest {
                 .containsExactly(tuple(6L, "Search and view accounts")));
     }
 
+    @Test
+    void toUserStateV2Dto_limitsRoleMappingToGrantingBusinessUnit() {
+        DomainEntity userDomain = DomainEntity.builder().name("User").build();
+        RoleEntity roleMapping = buildRole("Role Mapping", List.of("ROLE_MAPPING"));
+        when(user.getBusinessUnitUsers()).thenReturn(Set.of(
+            buildBusinessUnitUserEntity("RM0001", userDomain, (short) 70, Set.of(roleMapping)),
+            buildBusinessUnitUserEntity("RM0002", userDomain, (short) 68, Set.of())
+        ));
+
+        UserStateV2Dto dto = mapper.toUserStateV2Dto(user, clock);
+        List<BusinessUnitUserDto> units = dto.getDomains().get(Domain.USER).getBusinessUnitUsers();
+
+        assertThat(units).filteredOn(unit -> "RM0001".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions())
+                .extracting("permissionId", "permissionName")
+                .containsExactly(tuple(35L, "Role Mapping")));
+        assertThat(units).filteredOn(unit -> "RM0002".equals(unit.getBusinessUnitUserId()))
+            .singleElement().satisfies(unit -> assertThat(unit.getPermissions()).isEmpty());
+    }
+
     // ===== Helpers =====
 
     private RoleEntity buildRole(String name, List<String> permNames) {
